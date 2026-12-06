@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/db"
 )
 
 // An operator may exempt a private unicast IP literal, never a loopback,

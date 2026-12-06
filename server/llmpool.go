@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/llmpool"
 )
 
 // Server-side wiring for LLM pooling (failover). Design: docs/llm-polling-design.md:

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/elb1982az-del/Altex-al/agent"
 )
 
 // A child process spawned after startup must not see the startup secrets, while

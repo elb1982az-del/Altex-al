@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/archivestore"
-	pgdb "github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/archivestore"
+	pgdb "github.com/elb1982az-del/Altex-al/db"
 )
 
 // An S3-compatible endpoint that answers CreateMultipartUpload with 200 and no

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/sandbox"
 )
 
 // SandboxClient is the subset of *sandbox.Client used by the panel server & engine.

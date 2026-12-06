@@ -17,16 +17,16 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/enrich"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/traffic/rewrite"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/config"
+	pgdb "github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/egress"
+	"github.com/elb1982az-del/Altex-al/enrich"
+	"github.com/elb1982az-del/Altex-al/guard"
+	"github.com/elb1982az-del/Altex-al/intercept"
+	"github.com/elb1982az-del/Altex-al/traffic"
+	"github.com/elb1982az-del/Altex-al/traffic/rewrite"
 )
 
 // Task is one engagement: a description + goal + its own exploration store,

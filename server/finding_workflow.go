@@ -8,10 +8,10 @@ import (
 	"log"
 	"strconv"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/traffic"
 )
 
 func (s *Server) seedFindingWorkflowTools() {

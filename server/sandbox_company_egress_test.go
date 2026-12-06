@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/db"
 )
 
 func scopeHas(list []string, want string) bool {

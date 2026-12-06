@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/notify"
 )
 
 // Task credential HTTP handlers (#3). The agent-side write path is the

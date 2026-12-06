@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/elb1982az-del/Altex-al/agent"
 )
 
 func TestWaitBlocksUntilDetachedInflightEnds(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/db"
 )
 
 // Pure: report_finding advertises counterevidence / confidence_rationale as

@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/db"
 )
 
 func TestInheritedActivityDetailAndRelationDeletion(t *testing.T) {

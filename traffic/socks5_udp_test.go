@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/elb1982az-del/Altex-al/egress"
+	"github.com/elb1982az-del/Altex-al/intercept"
 )
 
 func startUDPEchoServer(t *testing.T, addr string) (*net.UDPConn, *atomic.Int32) {

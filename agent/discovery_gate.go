@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/elb1982az-del/Altex-al/db"
 )
 
 // MinDiscoveryWordlistEntries enforces a real wordlist run (at least 50 entries)

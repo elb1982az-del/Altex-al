@@ -1,4 +1,4 @@
-module github.com/Autumn-27/artex
+module github.com/elb1982az-del/Altex-al
 
 go 1.26.11
 

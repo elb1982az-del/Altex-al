@@ -20,16 +20,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/notify"
-	"github.com/Autumn-27/artex/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/config"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/egress"
+	"github.com/elb1982az-del/Altex-al/guard"
+	"github.com/elb1982az-del/Altex-al/intercept"
+	"github.com/elb1982az-del/Altex-al/notify"
+	"github.com/elb1982az-del/Altex-al/sandbox"
 )
 
 // This file implements the custom tool executor (docs/custom-tool-design.md). tools rows

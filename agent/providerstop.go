@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/elb1982az-del/Altex-al/llmrec"
 )
 
 // IsRefusalStop reports whether a provider stop reason means the provider's

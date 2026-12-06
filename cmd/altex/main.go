@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual PostgreSQL graph stores,
+// Command altex runs the Altex-al backend: the dual PostgreSQL graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -21,12 +21,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/server"
+	"github.com/elb1982az-del/Altex-al/agent"
+	"github.com/elb1982az-del/Altex-al/config"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/egress"
+	"github.com/elb1982az-del/Altex-al/sandbox"
+	"github.com/elb1982az-del/Altex-al/server"
 )
 
 // configSnapshot is the single startup log line describing the effective
@@ -69,17 +69,17 @@ var version = "dev"
 var revision = ""
 
 const banner = `
-    _    ____ _____ _______  __
-   / \  |  _ \_   _| ____\ \/ /
-  / _ \ | |_) || | |  _|  \  /
- / ___ \|  _ < | | | |___ /  \
-/_/   \_\_| \_\|_| |_____/_/\_\
+    _      _        _____   _____  __  __             _      _
+   / \    | |      |_   _| | ____| \ \/ /            / \    | |
+  / _ \   | |        | |   |  _|    \  /   _____    / _ \   | |
+ / ___ \  | |___     | |   | |___   /  \  |_____|  / ___ \  | |___
+/_/   \_\ |_____|    |_|   |_____| /_/\_\         /_/   \_\ |_____|
 `
 
 // printBanner writes the startup banner + version/runtime info to stdout.
 func printBanner(addr string) {
 	fmt.Print(banner)
-	fmt.Println("  AI autonomous penetration testing system")
+	fmt.Println("  Altex-al - AI autonomous penetration testing system")
 	fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  listening on %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
 }

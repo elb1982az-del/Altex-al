@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/elb1982az-del/Altex-al/db"
+	"github.com/elb1982az-del/Altex-al/notify"
 )
 
 // Global setting keys (stored in the settings key-value table, no dedicated table needed).

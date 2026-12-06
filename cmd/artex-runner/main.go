@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/elb1982az-del/Altex-al/sandbox"
 )
 
 var version = "dev"

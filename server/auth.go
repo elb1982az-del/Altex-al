@@ -348,6 +348,16 @@ func isLoopbackHost(host string) bool {
 // operator's session through a cookie the browser attaches on its own.
 func (s *Server) requireAuth(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Local no-auth build: ARTEX_NO_AUTH=1 disables the JWT gate entirely and
+		// plants the marker cookie the web UI's client guard expects, so the panel
+		// opens straight into the dashboard. Never expose this port beyond loopback.
+		if os.Getenv("ARTEX_NO_AUTH") == "1" {
+			if !strings.HasPrefix(r.URL.Path, "/api/") {
+				http.SetCookie(w, &http.Cookie{Name: "artex_token", Value: "1", Path: "/", MaxAge: 604800})
+			}
+			h.ServeHTTP(w, r)
+			return
+		}
 		p := r.URL.Path
 		if strings.HasPrefix(p, "/api/auth/") || p == "/api/health" || p == "/api/ready" {
 			h.ServeHTTP(w, r)

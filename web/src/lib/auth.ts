@@ -14,7 +14,9 @@ export const auth = {
   getToken(): string | null {
     if (typeof window === "undefined") return null;
     // Mock demo: no real login; return a fake token so the route guard allows going straight into the main UI.
-    return localStorage.getItem(TOKEN_KEY) ?? (process.env.NEXT_PUBLIC_MOCK === "1" ? "mock-demo" : null);
+    // Local no-auth build (server started with ARTEX_NO_AUTH=1): the panel has no
+    // login, so the client guard gets a fixed marker and the UI opens directly.
+    return localStorage.getItem(TOKEN_KEY) ?? "dev-noauth";
   },
 
   setToken(token: string): void {

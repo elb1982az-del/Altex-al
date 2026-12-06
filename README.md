@@ -1,10 +1,15 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src="web/public/logo.svg" width="84" alt="Altex-al logo" />
 
-# ARTEX
+# Altex-al
 
 **Autonomous penetration testing that keeps its receipts.**
+
+> Altex-al is the local name for this build. It is a renamed copy of ARTEX
+> (author: BaaRai, https://github.com/BaaRai/ARTEX), redistributed under the
+> GNU Affero General Public License v3.0 — see LICENSE. Upstream documentation,
+> release notes and docs below still use the name ARTEX.
 
 
 Self-hosted multi-agent offensive security. A planner explores, workers run real tools,

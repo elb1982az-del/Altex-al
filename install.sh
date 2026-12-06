@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX install script: 1) all-Docker  2) local build & run
+# Altex-al install script: 1) all-Docker  2) local build & run
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -28,18 +28,18 @@ set_env(){
 }
 
 # stamp_version records the commit the image or binary is built from. Without it
-# docker-compose.yml passes ARTEX_VERSION=dev and every local install reports the
+# docker-compose.yml passes ALTEX_AL_VERSION=dev and every local install reports the
 # same meaningless version in the UI and the startup banner.
 stamp_version(){
   if ! command -v git >/dev/null 2>&1 || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    warn "not a git working copy: leaving ARTEX_VERSION in .env unchanged"
+    warn "not a git working copy: leaving ALTEX_AL_VERSION in .env unchanged"
     return 0
   fi
   BUILD_VERSION="$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
   BUILD_REVISION="$(git rev-parse HEAD 2>/dev/null || true)"
   if [ -f .env ]; then
-    set_env ARTEX_VERSION "$BUILD_VERSION"
-    [ -n "$BUILD_REVISION" ] && set_env ARTEX_REVISION "$BUILD_REVISION"
+    set_env ALTEX_AL_VERSION "$BUILD_VERSION"
+    [ -n "$BUILD_REVISION" ] && set_env ALTEX_AL_REVISION "$BUILD_REVISION"
   fi
   ok "Build identity: ${BUILD_VERSION}${BUILD_REVISION:+ (${BUILD_REVISION:0:12})}"
 }
@@ -54,14 +54,14 @@ normalize_env(){
   ok ".env converted from CRLF to LF"
 }
 
-# ensure_runner_token fills ARTEX_RUNNER_TOKEN in .env once. The panel and the
+# ensure_runner_token fills ALTEX_AL_RUNNER_TOKEN in .env once. The panel and the
 # runner authenticate the internal execution API with it; an empty value makes
 # the panel fail closed, so the token is generated with the rest of the setup.
 ensure_runner_token(){
   [ -f .env ] || return 0
-  grep -q '^ARTEX_RUNNER_TOKEN=[^[:space:]]' .env && return 0
-  set_env ARTEX_RUNNER_TOKEN "$(rand)"
-  ok "ARTEX_RUNNER_TOKEN generated"
+  grep -q '^ALTEX_AL_RUNNER_TOKEN=[^[:space:]]' .env && return 0
+  set_env ALTEX_AL_RUNNER_TOKEN "$(rand)"
+  ok "ALTEX_AL_RUNNER_TOKEN generated"
 }
 
 # json_str prints $1 as a JSON string literal: backslash, double quote and the
@@ -192,7 +192,7 @@ ensure_buildx(){
 
 # ensure_docker_engine refuses a container engine the sandbox cannot use, before
 # the four images are built. Rootless Podman answers the Docker CLI through its
-# compat socket, but artex-runner still mounts /var/run/docker.sock inside its
+# compat socket, but altex-al-runner still mounts /var/run/docker.sock inside its
 # container, so the install would end with an unhealthy runner after a full build.
 ensure_docker_engine(){
   local info
@@ -203,10 +203,10 @@ ensure_docker_engine(){
   fi
   case "${DOCKER_HOST:-}" in
     *podman*)
-      die "rootless Podman is not supported by the 0.7.1 sandbox: artex-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742" ;;
+      die "rootless Podman is not supported by the 0.7.1 sandbox: altex-al-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742" ;;
   esac
   if docker version 2>/dev/null | grep -qi podman; then
-    die "rootless Podman is not supported by the 0.7.1 sandbox: artex-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742"
+    die "rootless Podman is not supported by the 0.7.1 sandbox: altex-al-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742"
   fi
   if [ -n "${DOCKER_HOST:-}" ] && [ ! -S /var/run/docker.sock ]; then
     die "the sandbox runner needs /var/run/docker.sock but it is missing, and DOCKER_HOST is set to ${DOCKER_HOST}. Run Docker with its default socket, or make it available at /var/run/docker.sock; a configurable socket is tracked in issue #742"
@@ -235,12 +235,12 @@ install_docker(){
   stamp_version
   ensure_runner_token
   info "building the panel and the sandbox images from this checkout..."
-  "${COMPOSE_CMD[@]}" build artex artex-runner
-  "${COMPOSE_CMD[@]}" --profile build-only build artex-worker artex-egress-proxy
+  "${COMPOSE_CMD[@]}" build altex-al altex-al-runner
+  "${COMPOSE_CMD[@]}" --profile build-only build altex-al-worker altex-al-egress-proxy
   info "starting..."
   "${COMPOSE_CMD[@]}" up -d
   ok "started → http://localhost:8787"
-  info "view logs: ${COMPOSE_CMD[*]} logs -f artex"
+  info "view logs: ${COMPOSE_CMD[*]} logs -f altex-al"
 }
 
 # ── 2) Local build & run ──────────────────────────────
@@ -252,16 +252,16 @@ install_local(){
     2)
       ensure_docker 0
       local pw; pw="$(ask 'Postgres password (press Enter for random)' "$(rand)")"
-      docker run -d --name artex-pg -p 127.0.0.1:5432:5432 \
-        -e POSTGRES_USER=artex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=artex \
-        -v artex-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=artex DB_PASS="$pw" DB_NAME=artex DB_SSL=disable ;;
+      docker run -d --name altex-al-pg -p 127.0.0.1:5432:5432 \
+        -e POSTGRES_USER=altex-al -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=altex-al \
+        -v altex-al-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=altex-al DB_PASS="$pw" DB_NAME=altex-al DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"
       DB_PORT="$(ask 'Port' 5432)"
-      DB_USER="$(ask 'User' artex)"
+      DB_USER="$(ask 'User' altex-al)"
       DB_PASS="$(ask 'Password' '')"
-      DB_NAME="$(ask 'Database name' artex)"
+      DB_NAME="$(ask 'Database name' altex-al)"
       DB_SSL="$(ask 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -296,19 +296,19 @@ JSON
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "compiling embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o altex ./cmd/altex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o altex-al ./cmd/altex-al
   else
     warn "npm not detected: building a backend WITHOUT the embedded frontend (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o altex ./cmd/altex
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o altex-al ./cmd/altex-al
   fi
-  ok "build complete → ./altex"
+  ok "build complete → ./altex-al"
 
   info "starting... (Ctrl-C to exit)"
-  ./altex
+  ./altex-al
 }
 
 echo "=============================="
-echo "  ARTEX Install"
+echo "  Altex-al Install"
 echo "  1) All-Docker install"
 echo "  2) Run locally (go build)"
 echo "=============================="

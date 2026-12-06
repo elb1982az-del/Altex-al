@@ -551,7 +551,7 @@ func (s *Server) runCommandTool(ctx context.Context, key string, execRaw json.Ra
 		}
 		sresp, serr := agent.ExecInSandbox(ctx, []string{"bash", "-c", cmd}, workDir, spec.TimeoutMs, env)
 		if serr != nil {
-			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (ARTEX_SANDBOX=required, no local fallback): %v", serr))
+			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (ALTEX_AL_SANDBOX=required, no local fallback): %v", serr))
 		} else {
 			out := sresp.Stdout
 			if sresp.Stderr != "" {
@@ -610,7 +610,7 @@ func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.Raw
 		// to block symlink escape) so large scripts/params never hit argv E2BIG.
 		sresp, serr := execScriptInSandbox(ctx, key, spec.Code, rawParams, workDir, spec.TimeoutMs, sessionEnv)
 		if serr != nil {
-			err = fmt.Errorf("sandbox script tool failed (ARTEX_SANDBOX=required, no local fallback): %w", serr)
+			err = fmt.Errorf("sandbox script tool failed (ALTEX_AL_SANDBOX=required, no local fallback): %w", serr)
 		} else {
 			body = sresp.Stdout
 			if sresp.Stderr != "" {
@@ -918,8 +918,8 @@ func execScriptInSandbox(ctx context.Context, key, code string, rawParams []byte
 	var nonce [8]byte
 	_, _ = rand.Read(nonce[:])
 	tag := hex.EncodeToString(nonce[:])
-	scriptName := ".artex-tool-" + tag + ".py"
-	paramsName := ".artex-tool-" + tag + ".json"
+	scriptName := ".altex-al-tool-" + tag + ".py"
+	paramsName := ".altex-al-tool-" + tag + ".json"
 
 	writeFile := func(name string, data []byte) error {
 		f, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)

@@ -23,7 +23,7 @@ type SandboxClient interface {
 }
 
 // WithSandbox configures the panel's sandbox execution mode ("required" or "off")
-// and its artex-runner client (CONTRACT.md §6).
+// and its altex-al-runner client (CONTRACT.md §6).
 func WithSandbox(client SandboxClient, mode string) Option {
 	return func(s *Server) {
 		s.sandboxClient = client
@@ -31,25 +31,25 @@ func WithSandbox(client SandboxClient, mode string) Option {
 	}
 }
 
-// LogSandboxOffBanner logs one prominent startup warning when ARTEX_SANDBOX=off
+// LogSandboxOffBanner logs one prominent startup warning when ALTEX_AL_SANDBOX=off
 // is explicitly selected (CONTRACT.md §6).
 func LogSandboxOffBanner() {
 	bar := strings.Repeat("!", 78)
 	log.Print("[sandbox] " + bar)
-	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (ARTEX_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
+	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (ALTEX_AL_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
 	log.Print("[sandbox] !! Agent commands will execute locally on the panel container instead of")
-	log.Print("[sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.")
+	log.Print("[sandbox] !! isolated per-task altex-al-worker containers. Do not use with untrusted targets.")
 	log.Print("[sandbox] " + bar)
 }
 
-// checkSandboxReady verifies artex-runner is reachable and connected to Docker
-// before starting a task in ARTEX_SANDBOX=required mode.
+// checkSandboxReady verifies altex-al-runner is reachable and connected to Docker
+// before starting a task in ALTEX_AL_SANDBOX=required mode.
 func (s *Server) checkSandboxReady(ctx context.Context) error {
 	if s.sandboxMode != sandbox.ModeRequired {
 		return nil
 	}
 	if s.sandboxClient == nil {
-		return fmt.Errorf("%w: ARTEX_SANDBOX=required but no runner client is configured (set ARTEX_RUNNER_URL and ARTEX_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
+		return fmt.Errorf("%w: ALTEX_AL_SANDBOX=required but no runner client is configured (set ALTEX_AL_RUNNER_URL and ALTEX_AL_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
 	}
 	hctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()

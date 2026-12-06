@@ -121,7 +121,7 @@ export const CHANNEL_FIELDS: Record<string, FieldDef[]> = {
     },
     { key: "username", label: t("Account"), kind: "text" },
     { key: "password", label: t("Password / auth code"), kind: "password" },
-    { key: "from", label: t("From"), kind: "text", placeholder: "artex@example.com" },
+    { key: "from", label: t("From"), kind: "text", placeholder: "altex-al@example.com" },
     { key: "to", label: t("Recipients"), kind: "list", help: t("Separate multiple addresses with commas") },
     {
       key: "tls",

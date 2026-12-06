@@ -1,16 +1,16 @@
 [Unit]
-Description=ARTEX application
+Description=Altex-al application
 After=network.target
 StartLimitIntervalSec=60
 StartLimitBurst=5
 
 [Service]
 Type=simple
-User=artex
-Group=artex
-WorkingDirectory=/opt/artex
-Environment=ARTEX_JWT_KEY_DIR=/opt/artex/keys
-ExecStart=/opt/artex/artex -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+User=altex-al
+Group=altex-al
+WorkingDirectory=/opt/altex-al
+Environment=ALTEX_AL_JWT_KEY_DIR=/opt/altex-al/keys
+ExecStart=/opt/altex-al/altex-al -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
 Restart=on-failure
 RestartSec=5s
 TimeoutStopSec=30s
@@ -19,7 +19,7 @@ KillMode=control-group
 UMask=0002
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=artex
+SyslogIdentifier=altex-al
 
 [Install]
 WantedBy=multi-user.target

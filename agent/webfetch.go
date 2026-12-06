@@ -80,7 +80,7 @@ func (f governedFetch) Call(ctx context.Context, input json.RawMessage, tc *acto
 }
 
 // NewWebFetchTool builds a WebFetch tool configured for ctx (including
-// ARTEX_SANDBOX=required scope enforcement when SandboxRequired() is true).
+// ALTEX_AL_SANDBOX=required scope enforcement when SandboxRequired() is true).
 func NewWebFetchTool(ctx context.Context, proxy, caCert string) actool.CoreTool {
 	tools := withWebFetch(ctx, nil, proxy, caCert)
 	return tools[len(tools)-1]

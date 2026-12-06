@@ -27,16 +27,16 @@ func main() {
 	if token == "" {
 		log.Fatalf("[runner] %s is required (refusing to start unauthenticated)", sandbox.EnvRunnerToken)
 	}
-	addr := envOr("ARTEX_RUNNER_ADDR", sandbox.DefaultRunnerAddr)
+	addr := envOr("ALTEX_AL_RUNNER_ADDR", sandbox.DefaultRunnerAddr)
 	sock := envOr("DOCKER_SOCK", "/var/run/docker.sock")
 	if dh := strings.TrimSpace(os.Getenv("DOCKER_HOST")); strings.HasPrefix(dh, "unix://") {
 		sock = strings.TrimPrefix(dh, "unix://")
 	}
 
 	wsRoot := envOr(sandbox.EnvWorkspaceRoot, sandbox.DefaultWorkspaceRoot)
-	hostWSRoot := envOr("ARTEX_HOST_WORKSPACE_ROOT", wsRoot)
+	hostWSRoot := envOr("ALTEX_AL_HOST_WORKSPACE_ROOT", wsRoot)
 	auditRoot := envOr(sandbox.EnvAuditRoot, sandbox.DefaultAuditRoot)
-	hostAuditRoot := envOr("ARTEX_HOST_AUDIT_ROOT", auditRoot)
+	hostAuditRoot := envOr("ALTEX_AL_HOST_AUDIT_ROOT", auditRoot)
 	backend := sandbox.NewDockerBackend(sandbox.DockerConfig{
 		SocketPath:        sock,
 		WorkerImage:       envOr(sandbox.EnvWorkerImage, sandbox.DefaultWorkerImage),

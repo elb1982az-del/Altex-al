@@ -3,7 +3,7 @@
 web/.next
 web/out
 server/webui/dist
-/altex
+/altex-al
 /data
 keys
 backups

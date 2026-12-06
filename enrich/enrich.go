@@ -43,7 +43,7 @@ import (
 //
 // No public resolvers are hardcoded: a host without /etc/resolv.conf and without
 // this setting keeps enrichment disabled.
-const dnsResolversEnv = "ARTEX_DNS_RESOLVERS"
+const dnsResolversEnv = "ALTEX_AL_DNS_RESOLVERS"
 
 const resolvConfPath = "/etc/resolv.conf"
 

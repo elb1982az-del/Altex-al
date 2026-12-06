@@ -1,10 +1,10 @@
 //go:build unix
 
-// Command artex-exec-wrap serves three roles inside artex-worker containers:
+// Command altex-al-exec-wrap serves three roles inside altex-al-worker containers:
 //  1. `--init`: runs as PID 1 inside the worker container, reaping all orphaned
 //     children (including setsid/nohup/double-fork descendants) on SIGCHLD until
 //     SIGTERM/SIGINT.
-//  2. `--kill-uid <uid>`: executed as uid 10001 by artex-runner on Kill() (keeps --cap-drop ALL intact without CAP_KILL); scans /proc
+//  2. `--kill-uid <uid>`: executed as uid 10001 by altex-al-runner on Kill() (keeps --cap-drop ALL intact without CAP_KILL); scans /proc
 //     directly (trusting zero agent-writable state), sends SIGTERM then SIGKILL to
 //     every process owned by <uid> other than PID 1 and the killer itself, and
 //     exits 0 only when verified zero matching processes remain.
@@ -37,13 +37,13 @@ func run() int {
 	if len(os.Args) == 3 && os.Args[1] == "--kill-uid" {
 		uid, err := strconv.Atoi(strings.TrimSpace(os.Args[2]))
 		if err != nil || uid <= 0 {
-			fmt.Fprintln(os.Stderr, "usage: artex-exec-wrap --kill-uid <uid>")
+			fmt.Fprintln(os.Stderr, "usage: altex-al-exec-wrap --kill-uid <uid>")
 			return 2
 		}
 		return killUID(uid)
 	}
 	if len(os.Args) < 4 || os.Args[2] != "--" {
-		fmt.Fprintln(os.Stderr, "usage: artex-exec-wrap <timeout_ms> -- <argv...>")
+		fmt.Fprintln(os.Stderr, "usage: altex-al-exec-wrap <timeout_ms> -- <argv...>")
 		return 2
 	}
 	timeoutMS, err := strconv.Atoi(os.Args[1])

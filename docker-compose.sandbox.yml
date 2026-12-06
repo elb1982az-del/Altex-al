@@ -1,4 +1,4 @@
-# ARTEX sandbox compatibility overlay.
+# Altex-al sandbox compatibility overlay.
 #
 # Since 0.7.1 the runner, worker and egress proxy are part of
 # docker-compose.yml and docker-compose.ghcr.yml, so a plain
@@ -7,30 +7,30 @@
 # it is no longer required.
 #
 # Security boundary:
-# - artex (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
-#   routes every agent execution to artex-runner over internal runner-net.
-# - artex-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
-#   runner-net only; requires Authorization: Bearer $ARTEX_RUNNER_TOKEN.
-# - artex-worker / artex-egress-proxy: built via compose, instantiated per task by
-#   artex-runner on an isolated internal: true network artex-task-<id>.
+# - altex-al (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
+#   routes every agent execution to altex-al-runner over internal runner-net.
+# - altex-al-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
+#   runner-net only; requires Authorization: Bearer $ALTEX_AL_RUNNER_TOKEN.
+# - altex-al-worker / altex-al-egress-proxy: built via compose, instantiated per task by
+#   altex-al-runner on an isolated internal: true network altex-al-task-<id>.
 services:
-  artex:
+  altex-al:
     networks:
       - default
       - runner-net
     depends_on:
-      artex-runner:
+      altex-al-runner:
         condition: service_healthy
     environment:
-      ARTEX_SANDBOX: ${ARTEX_SANDBOX:-required}
-      ARTEX_RUNNER_URL: ${ARTEX_RUNNER_URL:-http://artex-runner:8789}
-      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
+      ALTEX_AL_SANDBOX: ${ALTEX_AL_SANDBOX:-required}
+      ALTEX_AL_RUNNER_URL: ${ALTEX_AL_RUNNER_URL:-http://altex-al-runner:8789}
+      ALTEX_AL_RUNNER_TOKEN: ${ALTEX_AL_RUNNER_TOKEN:?Please set ALTEX_AL_RUNNER_TOKEN in .env}
 
-  artex-runner:
+  altex-al-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: artex-runner:local
+    image: altex-al-runner:local
     networks:
       - runner-net
     volumes:
@@ -38,39 +38,39 @@ services:
       - ./data/tasks:/app/data/tasks
       - ./data/egress-audit:/app/data/egress-audit
     environment:
-      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
-      ARTEX_WORKER_IMAGE: ${ARTEX_WORKER_IMAGE:-artex-worker:local}
-      ARTEX_EGRESS_PROXY_IMAGE: ${ARTEX_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
-      ARTEX_WORKSPACE_ROOT: /app/data/tasks
-      ARTEX_HOST_WORKSPACE_ROOT: ${ARTEX_HOST_WORKSPACE_ROOT:-./data/tasks}
-      ARTEX_AUDIT_ROOT: /app/data/egress-audit
-      ARTEX_HOST_AUDIT_ROOT: ${ARTEX_HOST_AUDIT_ROOT:-./data/egress-audit}
-      ARTEX_TASK_NET_PREFIX: ${ARTEX_TASK_NET_PREFIX:-artex-task-}
-      ARTEX_EGRESS_NET: ${ARTEX_EGRESS_NET:-egress-net}
+      ALTEX_AL_RUNNER_TOKEN: ${ALTEX_AL_RUNNER_TOKEN:?Please set ALTEX_AL_RUNNER_TOKEN in .env}
+      ALTEX_AL_WORKER_IMAGE: ${ALTEX_AL_WORKER_IMAGE:-altex-al-worker:local}
+      ALTEX_AL_EGRESS_PROXY_IMAGE: ${ALTEX_AL_EGRESS_PROXY_IMAGE:-altex-al-egress-proxy:local}
+      ALTEX_AL_WORKSPACE_ROOT: /app/data/tasks
+      ALTEX_AL_HOST_WORKSPACE_ROOT: ${ALTEX_AL_HOST_WORKSPACE_ROOT:-./data/tasks}
+      ALTEX_AL_AUDIT_ROOT: /app/data/egress-audit
+      ALTEX_AL_HOST_AUDIT_ROOT: ${ALTEX_AL_HOST_AUDIT_ROOT:-./data/egress-audit}
+      ALTEX_AL_TASK_NET_PREFIX: ${ALTEX_AL_TASK_NET_PREFIX:-altex-al-task-}
+      ALTEX_AL_EGRESS_NET: ${ALTEX_AL_EGRESS_NET:-egress-net}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$ARTEX_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$ALTEX_AL_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
 
-  artex-worker:
+  altex-al-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: artex-worker:local
+    image: altex-al-worker:local
     profiles: ["build-only"]
 
-  artex-egress-proxy:
+  altex-al-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: artex-egress-proxy:local
+    image: altex-al-egress-proxy:local
     profiles: ["build-only"]
 
 networks:
   runner-net:
     internal: true
   egress-net:
-    name: ${ARTEX_EGRESS_NET:-egress-net}
+    name: ${ALTEX_AL_EGRESS_NET:-egress-net}
     driver: bridge

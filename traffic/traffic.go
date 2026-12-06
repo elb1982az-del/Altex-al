@@ -280,7 +280,7 @@ type Traffic struct {
 	// whole by SetRewriteRules and applied by the sink (rewrite_flow.go).
 	rewriteRules atomic.Pointer[rewrite.Set]
 	// tamperHooks is the compiled snapshot of enabled Go tampering hooks (P4.2),
-	// replaced by SetTamperHooks. Nil when ARTEX_TAMPER_HOOKS_ENABLED is off or
+	// replaced by SetTamperHooks. Nil when ALTEX_AL_TAMPER_HOOKS_ENABLED is off or
 	// no hooks are enabled.
 	tamperHooks atomic.Pointer[HookSet]
 	// snaps keeps the original of each request a rule rewrote until its

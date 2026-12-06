@@ -12,23 +12,23 @@ const (
 	ModeRequired = "required"
 	ModeOff      = "off"
 
-	EnvSandboxMode   = "ARTEX_SANDBOX"
-	EnvRunnerURL     = "ARTEX_RUNNER_URL"
-	EnvRunnerToken   = "ARTEX_RUNNER_TOKEN"
-	EnvWorkerImage   = "ARTEX_WORKER_IMAGE"
-	EnvProxyImage    = "ARTEX_EGRESS_PROXY_IMAGE"
-	EnvWorkspaceRoot = "ARTEX_WORKSPACE_ROOT"
-	EnvAuditRoot     = "ARTEX_AUDIT_ROOT"
-	EnvTaskNetPrefix = "ARTEX_TASK_NET_PREFIX"
-	EnvEgressNet     = "ARTEX_EGRESS_NET"
+	EnvSandboxMode   = "ALTEX_AL_SANDBOX"
+	EnvRunnerURL     = "ALTEX_AL_RUNNER_URL"
+	EnvRunnerToken   = "ALTEX_AL_RUNNER_TOKEN"
+	EnvWorkerImage   = "ALTEX_AL_WORKER_IMAGE"
+	EnvProxyImage    = "ALTEX_AL_EGRESS_PROXY_IMAGE"
+	EnvWorkspaceRoot = "ALTEX_AL_WORKSPACE_ROOT"
+	EnvAuditRoot     = "ALTEX_AL_AUDIT_ROOT"
+	EnvTaskNetPrefix = "ALTEX_AL_TASK_NET_PREFIX"
+	EnvEgressNet     = "ALTEX_AL_EGRESS_NET"
 
-	DefaultRunnerURL     = "http://artex-runner:8789"
+	DefaultRunnerURL     = "http://altex-al-runner:8789"
 	DefaultRunnerAddr    = ":8789"
-	DefaultWorkerImage   = "artex-worker:local"
-	DefaultProxyImage    = "artex-egress-proxy:local"
+	DefaultWorkerImage   = "altex-al-worker:local"
+	DefaultProxyImage    = "altex-al-egress-proxy:local"
 	DefaultWorkspaceRoot = "/app/data/tasks"
 	DefaultAuditRoot     = "/app/data/egress-audit"
-	DefaultTaskNetPrefix = "artex-task-"
+	DefaultTaskNetPrefix = "altex-al-task-"
 	DefaultEgressNet     = "egress-net"
 
 	DefaultProxyPort = 3128
@@ -39,13 +39,13 @@ const (
 	MaxOutputBytes   = 1 << 20 // 1 MiB per stream
 	MaxEnvValueBytes = 8192
 
-	LabelTask      = "artex.task"
-	LabelComponent = "artex.component"
-	LabelManagedBy = "artex.managed_by"
+	LabelTask      = "altex-al.task"
+	LabelComponent = "altex-al.component"
+	LabelManagedBy = "altex-al.managed_by"
 
 	ComponentWorker = "worker"
 	ComponentProxy  = "egress-proxy"
-	ManagedByRunner = "artex-runner"
+	ManagedByRunner = "altex-al-runner"
 
 	WorkerUID = 10001
 	WorkerGID = 10001
@@ -105,7 +105,7 @@ type PanelConfig struct {
 	RunnerToken string
 }
 
-// ModeFromEnv reads ARTEX_SANDBOX. Unset/empty defaults to "required".
+// ModeFromEnv reads ALTEX_AL_SANDBOX. Unset/empty defaults to "required".
 func ModeFromEnv() (string, error) {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(EnvSandboxMode)))
 	switch raw {
@@ -118,7 +118,7 @@ func ModeFromEnv() (string, error) {
 	}
 }
 
-// PanelConfigFromEnv parses panel sandbox env vars (ARTEX_SANDBOX, ARTEX_RUNNER_URL, ARTEX_RUNNER_TOKEN).
+// PanelConfigFromEnv parses panel sandbox env vars (ALTEX_AL_SANDBOX, ALTEX_AL_RUNNER_URL, ALTEX_AL_RUNNER_TOKEN).
 func PanelConfigFromEnv() (PanelConfig, error) {
 	mode, err := ModeFromEnv()
 	if err != nil {

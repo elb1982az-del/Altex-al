@@ -18,7 +18,7 @@ func TestMain(m *testing.M) {
 	// directory of their own, so a session they start never writes the host's
 	// <temp>/norma. It is world-writable and sticky like /tmp: MkdirTemp makes it
 	// 0700, which an executor process could not traverse.
-	tmp, err := os.MkdirTemp("", "artex-test-tmp-")
+	tmp, err := os.MkdirTemp("", "altex-al-test-tmp-")
 	if err != nil {
 		log.Fatalf("test temp directory: %v", err)
 	}

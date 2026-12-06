@@ -25,7 +25,7 @@ import (
 // other upload error, keep the source data, and leave the process running.
 func TestReview318ArchiveWorkerSurvivesUploadPanic(t *testing.T) {
 	skipWithoutDSN(t)
-	t.Setenv("ARTEX_ARCHIVE_STORAGE", "local")
+	t.Setenv("ALTEX_AL_ARCHIVE_STORAGE", "local")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		t.Fatal(err)

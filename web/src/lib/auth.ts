@@ -1,4 +1,4 @@
-const TOKEN_KEY = "artex_token";
+const TOKEN_KEY = "altex_al_token";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days (seconds)
 
 export interface CurrentUser {
@@ -14,7 +14,7 @@ export const auth = {
   getToken(): string | null {
     if (typeof window === "undefined") return null;
     // Mock demo: no real login; return a fake token so the route guard allows going straight into the main UI.
-    // Local no-auth build (server started with ARTEX_NO_AUTH=1): the panel has no
+    // Local no-auth build (server started with ALTEX_AL_NO_AUTH=1): the panel has no
     // login, so the client guard gets a fixed marker and the UI opens directly.
     return localStorage.getItem(TOKEN_KEY) ?? "dev-noauth";
   },
@@ -43,7 +43,7 @@ export const auth = {
       if (parts.length !== 3) return null;
       // base64url → base64
       const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-      const username: string = payload.sub ?? "ARTEX";
+      const username: string = payload.sub ?? "Altex-al";
       return { id: "1", name: username, username, email: "", avatar: "", role: "operator" };
     } catch {
       return null;

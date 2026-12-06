@@ -84,7 +84,7 @@ func containerWorkdir(taskDir, workingDir string) string {
 }
 
 // ExecInSandbox runs argv inside the task's worker container via the configured runner.
-// In ARTEX_SANDBOX=required mode it fails closed (no local fallback) and notifies
+// In ALTEX_AL_SANDBOX=required mode it fails closed (no local fallback) and notifies
 // OnUnavailable when the runner cannot be reached so the engine pauses the task.
 func ExecInSandbox(ctx context.Context, argv []string, workingDir string, timeoutMS int, env []string) (sandbox.ExecResponse, error) {
 	ex := activeSandboxExecutor.Load()
@@ -118,7 +118,7 @@ func ExecInSandbox(ctx context.Context, argv []string, workingDir string, timeou
 }
 
 // sandboxBashTool wraps the SDK Bash tool so all Bash invocations route through
-// artex-runner when ARTEX_SANDBOX=required (CONTRACT.md §§3, 6).
+// altex-al-runner when ALTEX_AL_SANDBOX=required (CONTRACT.md §§3, 6).
 type sandboxBashTool struct {
 	actool.CoreTool
 }
@@ -145,7 +145,7 @@ func (t *sandboxBashTool) Call(ctx context.Context, input json.RawMessage, tc *a
 	}
 	resp, err := ExecInSandbox(ctx, []string{"bash", "-c", in.Command}, workDir, in.TimeoutMS, env)
 	if err != nil {
-		return actool.Errorf(fmt.Sprintf("Error: sandbox execution failed (ARTEX_SANDBOX=required, no local fallback): %v", err)), nil
+		return actool.Errorf(fmt.Sprintf("Error: sandbox execution failed (ALTEX_AL_SANDBOX=required, no local fallback): %v", err)), nil
 	}
 	return formatSandboxExecResult(resp, tc), nil
 }
@@ -184,7 +184,7 @@ func formatSandboxExecResult(resp sandbox.ExecResponse, tc *actool.ToolContext) 
 }
 
 // sandboxScopeDialContext wraps baseDial so every TCP connection made by panel
-// WebFetch in ARTEX_SANDBOX=required mode validates and pins the target IP via
+// WebFetch in ALTEX_AL_SANDBOX=required mode validates and pins the target IP via
 // the task's sandbox.EgressPolicy (blocking non-scope IPs, IMDS, loopback,
 // RFC1918, and IPv6 across all hops and redirects).
 func sandboxScopeDialContext(policy *sandbox.EgressPolicy, baseDial func(ctx context.Context, network, addr string) (net.Conn, error)) func(ctx context.Context, network, addr string) (net.Conn, error) {

@@ -1,6 +1,6 @@
 # egress-guard
 
-DNS-driven egress allowlist for the ARTEX container. It blocks data from leaving
+DNS-driven egress allowlist for the Altex-al container. It blocks data from leaving
 to arbitrary hosts (e.g. a malicious PoC sending the keys to an attacker) without
 breaking asset discovery: any subdomain of an in-scope domain is allowed
 automatically the moment it resolves.
@@ -9,14 +9,14 @@ Opt-in and Linux-only. It is a separate compose file and needs `NET_ADMIN`; it
 edits the host firewall, so read this before enabling it.
 
 ## How it works
-1. ARTEX uses `172.31.250.1` (this service's dnsmasq) as its DNS. DNS queries to
+1. Altex-al uses `172.31.250.1` (this service's dnsmasq) as its DNS. DNS queries to
    any other server (dnsx, bbot, `dig @8.8.8.8`) are redirected here.
 2. Names matching a suffix in `lists/base-domains.txt` or `lists/scope-domains.txt`
-   have their resolved IPs added to the `artex_allow` ipset (they expire 6 h after
+   have their resolved IPs added to the `altex_al_allow` ipset (they expire 6 h after
    the last query).
-3. In the `DOCKER-USER` chain, new outbound connections from the ARTEX network are
-   allowed only if the destination is in `artex_allow` or in `lists/scope-cidrs.txt`.
-   Everything else is logged (`ARTEX-EGRESS-*` in the kernel log) and, in
+3. In the `DOCKER-USER` chain, new outbound connections from the Altex-al network are
+   allowed only if the destination is in `altex_al_allow` or in `lists/scope-cidrs.txt`.
+   Everything else is logged (`Altex-al-EGRESS-*` in the kernel log) and, in
    `enforce`, rejected.
 
 ## Modes (`EGRESS_MODE` in `.env`)
@@ -31,7 +31,7 @@ edits the host firewall, so read this before enabling it.
 set `EGRESS_MODE=enforce` explicitly) once your scope lists are populated; only
 set `EGRESS_MODE=monitor` temporarily when calibrating. In `enforce`,
 setup is **fail-closed**: a blanket deny is installed before the allowlist is
-built, so if setup fails the ARTEX container loses outbound connectivity (except
+built, so if setup fails the Altex-al container loses outbound connectivity (except
 DNS) until the guard restarts cleanly.
 
 ## Operation
@@ -45,9 +45,9 @@ DNS) until the guard restarts cleanly.
 
 ## Known gaps
 - **IPv6 is not filtered.** The allowlist is IPv4-only (ipset `hash:ip`/`hash:net`).
-  Keep the ARTEX network IPv4-only (do not set `enable_ipv6` on it) — then the
+  Keep the Altex-al network IPv4-only (do not set `enable_ipv6` on it) — then the
   container has no IPv6 address and the gap is latent. If you do enable IPv6, set
-  `ARTEX_SUBNET6` so `enforce` installs an `ip6tables` deny for it; the guard logs
+  `ALTEX_AL_SUBNET6` so `enforce` installs an `ip6tables` deny for it; the guard logs
   a warning when IPv6 is left unfiltered.
 - **Traffic to the host/gateway bypasses the filter.** Container→gateway traffic
   goes through the host `INPUT` chain, not `DOCKER-USER` (`FORWARD`), so a proxy

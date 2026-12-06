@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 
@@ -11,14 +12,14 @@ import (
 
 // The snapshot must be serializable and must not add fields. Password masking
 // itself is config.Redact's contract, covered by config/config_test.go;
-// cmd/altex only passes its result through to the log line.
+// cmd/altex-al only passes its result through to the log line.
 func TestConfigSnapshotSerializesRedactedDSN(t *testing.T) {
-	redacted := "postgres://artex:***@localhost:5432/artex?sslmode=disable"
+	redacted := "postgres://altex-al:***@localhost:5432/altex-al?sslmode=disable"
 	s := configSnapshot{
 		Version:         "test",
 		ConfigFileFound: true,
 		PGDSN:           redacted,
-		PGDSNSource:     "environment variable ARTEX_PG_DSN",
+		PGDSNSource:     "environment variable ALTEX_AL_PG_DSN",
 		TrustedProxies:  []string{},
 	}
 	b, err := json.Marshal(s)
@@ -41,5 +42,23 @@ func TestShutdownContextPreservesNamedCause(t *testing.T) {
 	<-ctx.Done()
 	if code, _, _, ok := agent.AbortReason(ctx); !ok || code != "shutdown" {
 		t.Fatalf("code=%q ok=%v, want shutdown", code, ok)
+	}
+}
+
+// A configuration file written before the rename must keep working: ARTEX_*
+// variables are adopted only when the ALTEX_AL_* name is not set.
+func TestAdoptLegacyEnv(t *testing.T) {
+	t.Setenv("ARTEX_PG_DSN", "postgres://legacy/one")
+	t.Setenv("ALTEX_AL_PG_DSN", "")
+	adoptLegacyEnv()
+	if got := os.Getenv("ALTEX_AL_PG_DSN"); got != "postgres://legacy/one" {
+		t.Fatalf("legacy DSN not adopted: %q", got)
+	}
+
+	t.Setenv("ARTEX_PG_DSN", "postgres://legacy/two")
+	t.Setenv("ALTEX_AL_PG_DSN", "postgres://explicit/two")
+	adoptLegacyEnv()
+	if got := os.Getenv("ALTEX_AL_PG_DSN"); got != "postgres://explicit/two" {
+		t.Fatalf("explicit ALTEX_AL_ value was overwritten: %q", got)
 	}
 }

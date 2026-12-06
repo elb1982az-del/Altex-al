@@ -132,7 +132,7 @@ const MAX_CHAT_UPLOAD_BYTES = 512 * 1024 * 1024;
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("artex_token");
+  return localStorage.getItem("altex_al_token");
 }
 
 // ApiError is what http() throws for a non-2xx response: the message is the
@@ -160,8 +160,8 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (r.status === 401) {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("artex_token");
-      document.cookie = `artex_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+      localStorage.removeItem("altex_al_token");
+      document.cookie = `altex_al_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
       window.location.href = "/login";
     }
     throw new Error(t("Unauthorized"));
@@ -202,7 +202,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
 // a reusable session token never becomes part of the URL.
 // mockReport returns a canned Markdown report for the demo.
 function mockReport(_task?: string): string {
-  return `# ARTEX Penetration Test Report — Acme Corp
+  return `# Altex-al Penetration Test Report — Acme Corp
 
 ## Overview
 - Scope: acme.com (incl. www / admin / api / shop / vpn subdomains)
@@ -237,8 +237,8 @@ export function sseUrl(path: string): string {
 
 export function openSSE(path: string): SSEStream {
   return new SSEStream(sseUrl(path), getToken, () => {
-    localStorage.removeItem("artex_token");
-    document.cookie = `artex_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+    localStorage.removeItem("altex_al_token");
+    document.cookie = `altex_al_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
     window.location.href = "/login";
   });
 }
@@ -998,8 +998,8 @@ export const api = {
     });
     if (r.status === 401) {
       if (typeof window !== "undefined") {
-        localStorage.removeItem("artex_token");
-        document.cookie = `artex_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+        localStorage.removeItem("altex_al_token");
+        document.cookie = `altex_al_token=; path=/; max-age=0; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
         window.location.href = "/login";
       }
       throw new Error(t("Unauthorized"));
@@ -1015,14 +1015,14 @@ export const api = {
       throw new ApiError(t("HAR export failed: {error}", { error: msg }), r.status);
     }
     const blob = await r.blob();
-    const exported = Number(r.headers.get("X-ARTEX-HAR-Exported") ?? "0") || 0;
-    const matched = Number(r.headers.get("X-ARTEX-HAR-Matched") ?? "0") || 0;
-    const truncated = r.headers.get("X-ARTEX-HAR-Truncated") === "true";
-    const truncatedReason = r.headers.get("X-ARTEX-HAR-Truncated-Reason") ?? undefined;
+    const exported = Number(r.headers.get("X-Altex-al-HAR-Exported") ?? "0") || 0;
+    const matched = Number(r.headers.get("X-Altex-al-HAR-Matched") ?? "0") || 0;
+    const truncated = r.headers.get("X-Altex-al-HAR-Truncated") === "true";
+    const truncatedReason = r.headers.get("X-Altex-al-HAR-Truncated-Reason") ?? undefined;
     const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = objectUrl;
-    a.download = "artex-traffic.har";
+    a.download = "altex-al-traffic.har";
     document.body.appendChild(a);
     a.click();
     a.remove();

@@ -32,13 +32,13 @@ Thumbs.db
 .claude/
 
 # single-binary artifact with embedded frontend
-/artex
+/altex-al
 # intermediate artifacts left next to the executable by one-click update (staging file / backup / failed version / upgrade marker)
-/artex.new
-/artex.new.sha256
-/artex.old
-/artex.failed
-/artex.upgrade.json
+/altex-al.new
+/altex-al.new.sha256
+/altex-al.old
+/altex-al.failed
+/altex-al.upgrade.json
 /server/webui/dist/
 /dist/
 

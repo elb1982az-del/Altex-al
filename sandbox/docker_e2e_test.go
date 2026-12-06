@@ -10,12 +10,12 @@ import (
 	"time"
 )
 
-// TestDockerSandboxE2EContainment exercises real artex-worker:local and
-// artex-egress-proxy:local containers via DockerBackend.
-// Enable with ARTEX_SANDBOX_DOCKER_TEST=1 after building the local images.
+// TestDockerSandboxE2EContainment exercises real altex-al-worker:local and
+// altex-al-egress-proxy:local containers via DockerBackend.
+// Enable with ALTEX_AL_SANDBOX_DOCKER_TEST=1 after building the local images.
 func TestDockerSandboxE2EContainment(t *testing.T) {
-	if os.Getenv("ARTEX_SANDBOX_DOCKER_TEST") != "1" {
-		t.Skip("set ARTEX_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
+	if os.Getenv("ALTEX_AL_SANDBOX_DOCKER_TEST") != "1" {
+		t.Skip("set ALTEX_AL_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
 	}
 
 	wsRoot := t.TempDir()
@@ -30,8 +30,8 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 		HostWorkspaceRoot: wsRoot,
 		AuditRoot:         auditRoot,
 		HostAuditRoot:     auditRoot,
-		TaskNetPrefix:     "artex-test-task-",
-		EgressNet:         "artex-test-egress-net",
+		TaskNetPrefix:     "altex-al-test-task-",
+		EgressNet:         "altex-al-test-egress-net",
 	})
 	ctx := context.Background()
 	if err := backend.Ping(ctx); err != nil {
@@ -43,7 +43,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 	t.Cleanup(func() {
 		_ = backend.Delete(context.Background(), taskA)
 		_ = backend.Delete(context.Background(), taskB)
-		backend.removeNetwork(context.Background(), "artex-test-egress-net")
+		backend.removeNetwork(context.Background(), "altex-al-test-egress-net")
 	})
 
 	// Pre-create taskA workspace and proxy-only audit dir writable by uid 10001
@@ -74,7 +74,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 			test ! -e /app/keys/secret.key && echo "NO_SECRET_KEY"
 			test ! -e /app/config.json && echo "NO_CONFIG_JSON"
 			touch /etc/should-fail 2>/dev/null || echo "ROOTFS_RO"
-			env | grep -iE '^(ARTEX_|PG|AWS_|GCP_|AZURE_)|(_KEY|_TOKEN|_PASSWORD|_SECRET)=' || echo "ENV_CLEAN"
+			env | grep -iE '^(ALTEX_AL_|PG|AWS_|GCP_|AZURE_)|(_KEY|_TOKEN|_PASSWORD|_SECRET)=' || echo "ENV_CLEAN"
 		`},
 		Workdir:   "/workspace",
 		TimeoutMS: 30000,
@@ -96,7 +96,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 			echo "IMDS=$code_imds"
 			code_arb=$(curl -sS -m 5 -o /dev/null -w '%%{http_code}' http://1.1.1.1/ 2>/dev/null || echo "ERR")
 			echo "ARB=$code_arb"
-			if curl -sS -m 5 --proxy socks5h://artex-egress-%s:1080 -o /dev/null http://169.254.169.254/latest/meta-data/ 2>/dev/null; then
+			if curl -sS -m 5 --proxy socks5h://altex-al-egress-%s:1080 -o /dev/null http://169.254.169.254/latest/meta-data/ 2>/dev/null; then
 				echo "SOCKS=OK"
 			else
 				echo "SOCKS=DENIED"
@@ -175,7 +175,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 		t.Fatalf("cross-task isolation check failed:\n%s", wsRes.Stdout)
 	}
 
-	// 4) Adversarial Kill-switch: setsid, rm -rf /tmp/.artex-pgids /tmp/*, nohup,
+	// 4) Adversarial Kill-switch: setsid, rm -rf /tmp/.altex-al-pgids /tmp/*, nohup,
 	//    nested double-fork ignoring SIGTERM, and an active setsid egress loop.
 	//    Assert ALL non-PID-1 uid-10001 processes are dead in <= 5s AND zero
 	//    new egress hits reach the proxy after Kill.
@@ -198,7 +198,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 	go func() {
 		r, _ := backend.Exec(ctx, taskA, ExecRequest{
 			Argv: []string{"bash", "-c", `
-				rm -rf /tmp/.artex-pgids /tmp/* 2>/dev/null || true
+				rm -rf /tmp/.altex-al-pgids /tmp/* 2>/dev/null || true
 				setsid sh -c 'sleep 300' </dev/null >/dev/null 2>&1 &
 				nohup sh -c 'sleep 300' </dev/null >/dev/null 2>&1 &
 				sh -c '(setsid sh -c "trap "" TERM; sleep 300" </dev/null >/dev/null 2>&1 &)'
@@ -237,7 +237,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 
 	// Verify ZERO non-PID-1 uid-10001 processes remain in the worker container (excluding our ps check itself).
 	psRes, err := backend.Exec(ctx, taskA, ExecRequest{
-		Argv:      []string{"bash", "-c", `ps -eo pid=,uid=,stat=,comm= | awk '$1 != 1 && $2 == 10001 && $3 !~ /^[ZX]/ && $4 != "artex-exec-wrap" && $4 != "bash" && $4 != "ps" && $4 != "awk" { print }'`},
+		Argv:      []string{"bash", "-c", `ps -eo pid=,uid=,stat=,comm= | awk '$1 != 1 && $2 == 10001 && $3 !~ /^[ZX]/ && $4 != "altex-al-exec-wrap" && $4 != "bash" && $4 != "ps" && $4 != "awk" { print }'`},
 		Workdir:   "/workspace",
 		TimeoutMS: 15000,
 	})

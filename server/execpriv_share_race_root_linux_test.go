@@ -18,7 +18,7 @@ func TestShareWithExecGroupCannotChmodOutsideAsRoot(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("needs root")
 	}
-	base, err := os.MkdirTemp("", "artex-share-race-")
+	base, err := os.MkdirTemp("", "altex-al-share-race-")
 	if err != nil {
 		t.Fatal(err)
 	}

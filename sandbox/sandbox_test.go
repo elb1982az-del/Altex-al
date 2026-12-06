@@ -25,7 +25,7 @@ import (
 
 func TestValidateEnvRejectsForbiddenPatternsAndOversizedValues(t *testing.T) {
 	forbidden := []string{
-		"ARTEX_PG_DSN", "ARTEX_RUNNER_TOKEN", "artex_secret",
+		"ALTEX_AL_PG_DSN", "ALTEX_AL_RUNNER_TOKEN", "altex_al_secret",
 		"OPENAI_API_KEY", "JWT_KEY", "AUTH_TOKEN", "DB_PASSWORD", "CLIENT_SECRET",
 		"PGHOST", "PGPASSWORD", "PGUSER",
 		"AWS_ACCESS_KEY_ID", "GCP_PROJECT", "AZURE_CLIENT_ID",
@@ -207,7 +207,7 @@ func TestEgressPolicyAndProxyAllowDenyAndDNSPinning(t *testing.T) {
 		"192.168.1.1",
 		"evil.example",
 		"rebind.allowed.example", // DNS rebinding to IMDS denied!
-		"ipv6.allowed.example",   // IPv6 denied unless in ARTEX_SCOPE_CIDRS!
+		"ipv6.allowed.example",   // IPv6 denied unless in ALTEX_AL_SCOPE_CIDRS!
 	}
 	for _, h := range deniedHosts {
 		if _, err := polStrict.ResolveAndCheck(context.Background(), h); err == nil {
@@ -324,7 +324,7 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 		t.Skip("docker CLI not available")
 	}
 	cmd := exec.Command("docker", "compose", "-f", "../docker-compose.yml", "-f", "../docker-compose.sandbox.yml", "config", "--format", "json")
-	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "ARTEX_RUNNER_TOKEN=testtoken")
+	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "ALTEX_AL_RUNNER_TOKEN=testtoken")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("docker compose config failed: %v\n%s", err, out)
@@ -346,15 +346,15 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 	if !ok || !rn.Internal {
 		t.Fatalf("runner-net must be internal: true, got %+v", cfg.Networks)
 	}
-	artexSvc := cfg.Services["artex"]
-	runnerSvc := cfg.Services["artex-runner"]
-	for _, v := range artexSvc.Volumes {
+	altexSvc := cfg.Services["altex-al"]
+	runnerSvc := cfg.Services["altex-al-runner"]
+	for _, v := range altexSvc.Volumes {
 		if src, _ := v["source"].(string); strings.Contains(src, "docker.sock") {
-			t.Fatalf("panel artex service must NEVER mount docker.sock: %+v", v)
+			t.Fatalf("panel altex-al service must NEVER mount docker.sock: %+v", v)
 		}
 	}
-	if artexSvc.Environment["ARTEX_SANDBOX"] != "required" {
-		t.Fatalf("artex ARTEX_SANDBOX = %q, want required", artexSvc.Environment["ARTEX_SANDBOX"])
+	if altexSvc.Environment["ALTEX_AL_SANDBOX"] != "required" {
+		t.Fatalf("altex-al ALTEX_AL_SANDBOX = %q, want required", altexSvc.Environment["ALTEX_AL_SANDBOX"])
 	}
 	hasSock := false
 	for _, v := range runnerSvc.Volumes {
@@ -363,15 +363,15 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 		}
 	}
 	if !hasSock {
-		t.Fatalf("artex-runner must mount /var/run/docker.sock, got %+v", runnerSvc.Volumes)
+		t.Fatalf("altex-al-runner must mount /var/run/docker.sock, got %+v", runnerSvc.Volumes)
 	}
 	if _, hasRunnerNet := runnerSvc.Networks["runner-net"]; len(runnerSvc.Networks) != 1 || !hasRunnerNet {
-		t.Fatalf("artex-runner must attach ONLY to runner-net, got %+v", runnerSvc.Networks)
+		t.Fatalf("altex-al-runner must attach ONLY to runner-net, got %+v", runnerSvc.Networks)
 	}
 }
 
 // TestDockerBackendRejectsUnsafeExistingNetwork verifies ensureNetwork fails
-// closed if a pre-existing artex-task-<id> network is not internal=true or
+// closed if a pre-existing altex-al-task-<id> network is not internal=true or
 // lacks runner-owned labels.
 func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 	cases := []struct {
@@ -416,7 +416,7 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 			srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/networks/") {
 					_ = json.NewEncoder(w).Encode(map[string]any{
-						"Name":     "artex-task-t1",
+						"Name":     "altex-al-task-t1",
 						"Internal": tc.internal,
 						"Labels":   tc.labels,
 					})
@@ -431,7 +431,7 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 			})
 
 			b := NewDockerBackend(DockerConfig{SocketPath: sock})
-			err = b.ensureNetwork(context.Background(), "artex-task-t1", true, "t1")
+			err = b.ensureNetwork(context.Background(), "altex-al-task-t1", true, "t1")
 			if tc.wantErr && err == nil {
 				t.Fatalf("expected error for %s, got nil", tc.name)
 			}
@@ -455,7 +455,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		switch {
-		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/artex-task-"):
+		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/altex-al-task-"):
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"Internal": true,
 				"Labels":   map[string]string{LabelManagedBy: ManagedByRunner, LabelTask: "tdead"},
@@ -471,7 +471,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodPost && p == "/containers/create":
 			name := r.URL.Query().Get("name")
-			if strings.HasPrefix(name, "artex-worker-") {
+			if strings.HasPrefix(name, "altex-al-worker-") {
 				n := workerCreates.Add(1)
 				_ = json.NewEncoder(w).Encode(map[string]string{"Id": fmt.Sprintf("fresh-worker-%d", n)})
 				return
@@ -500,7 +500,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 		taskID:    "tdead",
 		workerID:  "dead-worker",
 		proxyID:   "live-proxy",
-		netName:   "artex-task-tdead",
+		netName:   "altex-al-task-tdead",
 		scopeHash: scopeFingerprint(nil, nil),
 	}
 

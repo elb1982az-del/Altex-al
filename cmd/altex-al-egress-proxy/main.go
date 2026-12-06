@@ -23,12 +23,12 @@ func envInt(name string, def int) int {
 }
 
 func main() {
-	taskID := strings.TrimSpace(os.Getenv("ARTEX_TASK_ID"))
-	domains := sandbox.ParseCSV(os.Getenv("ARTEX_SCOPE_DOMAINS"))
-	cidrs := sandbox.ParseCSV(os.Getenv("ARTEX_SCOPE_CIDRS"))
-	httpPort := envInt("ARTEX_PROXY_PORT", sandbox.DefaultProxyPort)
-	socksPort := envInt("ARTEX_SOCKS_PORT", sandbox.DefaultSocksPort)
-	logPath := strings.TrimSpace(os.Getenv("ARTEX_EGRESS_LOG_PATH"))
+	taskID := strings.TrimSpace(os.Getenv("ALTEX_AL_TASK_ID"))
+	domains := sandbox.ParseCSV(os.Getenv("ALTEX_AL_SCOPE_DOMAINS"))
+	cidrs := sandbox.ParseCSV(os.Getenv("ALTEX_AL_SCOPE_CIDRS"))
+	httpPort := envInt("ALTEX_AL_PROXY_PORT", sandbox.DefaultProxyPort)
+	socksPort := envInt("ALTEX_AL_SOCKS_PORT", sandbox.DefaultSocksPort)
+	logPath := strings.TrimSpace(os.Getenv("ALTEX_AL_EGRESS_LOG_PATH"))
 	if logPath == "" && taskID != "" {
 		logPath = fmt.Sprintf("/app/data/tasks/%s/egress.jsonl", taskID)
 	}

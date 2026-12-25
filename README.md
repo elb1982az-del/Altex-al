@@ -4,22 +4,137 @@
 
 # Altex-al
 
-**Autonomous penetration testing that keeps its receipts.**
+**Every finding tied to exact proof.**
 
-Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
-and every finding stays bound to the assets and HTTP traffic that prove it.
+Altex-al is an autonomous penetration-testing platform whose findings stay bound to
+the exact captured request and response — plus a zero-setup local demo that proves it in about a
+second on your own machine.
 
 [![Release](https://img.shields.io/github/v/release/elb1982az-del/Altex-al?label=release&color=6b34db)](https://github.com/elb1982az-del/Altex-al/releases)
 [![License](https://img.shields.io/github/license/elb1982az-del/Altex-al?color=6b34db)](LICENSE)
-[![CI](https://github.com/elb1982az-del/Altex-al/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/elb1982az-del/Altex-al/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/elb1982az-del/Altex-al/ci.yml?branch=main&label=ci)](https://github.com/elb1982az-del/Altex-al/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/github/go-mod/go-version/elb1982az-del/Altex-al?color=6b34db)](go.mod)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
-[Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
+[Quick start](#quick-start) · [Exact proof](#every-finding-tied-to-exact-proof) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
 
 [![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
 </div>
+
+---
+
+![Altex-al demo: zero-setup local lab proving 12 findings with exact raw request/response captures](docs/altex-demo.gif)
+
+<details>
+<summary>Fallback text: demo output (full transcript in <code>docs/altex-demo-output.txt</code>)</summary>
+
+```text
+$ ./scripts/demo.sh
+ALTEX-AL DEMO // AUTHORIZED LAB TESTING ONLY
+engagement  altex-demo-lab
+target      http://127.0.0.1:<port>
+status      completed (lab stopped)
+ASSETS  (1 host, 13 endpoints)
+TRIED PATHS  (16 tried, 12 findings, 4 clean)
+  GET     /search?q=1'                 500    FINDING  DEMO-001
+  GET     /greet?name=%3Cscript%3E…    200    FINDING  DEMO-002
+  ...
+  GET     /api/admin                   200    FINDING  DEMO-012
+  GET     /health                      200    clean
+  GET     /robots.txt                  200    clean
+FINDINGS + EXACT PROOF  (12 findings, 12 verified)
+DEMO-001  high  Error-based SQL injection
+  proof     proof bound ✓  replay matched ✓
+  req sha   <sha256>   res sha  <sha256>
+EVIDENCE EXPORT → demo-out/evidence.json, altex-al.sarif, report.html, evidence/<id>/*.http
+
+12 real bugs · 12 exact proofs · 0.02s
+```
+
+</details>
+
+## Quick start
+
+### Zero-setup demo (about a second, no Docker/Postgres/LLM/API key)
+
+```bash
+git clone https://github.com/elb1982az-del/Altex-al.git
+cd Altex-al
+
+# pick one:
+./install.sh --demo          # detects Go, builds + installs ~/.local/bin/altex-demo, runs it
+./scripts/demo.sh            # runs directly from the checkout (go run, or built binary)
+docker build -f Dockerfile.demo -t altex-demo . && docker run --rm altex-demo   # no-Go alternative
+```
+
+The demo starts an intentionally vulnerable lab bound to **127.0.0.1 only** on a free port, runs
+12 real checks plus 4 clean controls, captures the exact raw request and response bytes, hashes
+both with SHA-256, replays each finding to confirm the hashes match, and prints a terminal
+dashboard with the proofs. It needs **no Docker, PostgreSQL, LLM or API key**, completes in well
+under 2 minutes (the measured seconds are printed on the last line), and writes:
+
+- `demo-out/evidence.json` (`altex.evidence.v1` — findings, proofs, tried paths, assets)
+- `demo-out/altex-al.sarif` (SARIF 2.1.0 — 12 rules, 12 results with proof hashes)
+- `demo-out/report.html` (self-contained evidence report)
+- `demo-out/evidence/<finding-id>/request.http` and `response.http` (exact raw bytes, 24 files)
+
+Flags: `--snapshot` (one plain machine-readable line, no ANSI), `--out-dir <dir>`, `--width <n>`,
+`--no-color`, `--help`.
+
+### Full autonomous platform (Docker + PostgreSQL + LLM)
+
+```bash
+cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
+docker compose up -d --build    # builds from this checkout, starts PostgreSQL
+```
+
+Open **http://localhost:8787**. On the first visit `/setup` asks for the one-time setup token
+printed at startup:
+
+```bash
+docker compose logs altex-al | grep "Setup token"
+```
+
+> **On Docker Desktop for Windows or macOS**, add the Desktop overlay so agent isolation holds:
+> `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build`. Without it the
+> `altex-al` container crash-loops on the isolation self-test. See
+> [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
+
+> Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
+> Registry at `ghcr.io/elb1982az-del/altex-al` from the next tagged release; v0.7.0 predates the publish
+> step. For pulling the prebuilt image and all other installation paths (script, binaries,
+> source, release archives), see [Installation](#installation).
+
+---
+
+## Every finding tied to exact proof
+
+This is the difference between a scanner's opinion and a receipt:
+
+- **Raw request + raw response captured.** Every check is sent over loopback and the exact
+  request bytes (method, path/query, headers, body) and exact response bytes (status line,
+  headers, body) are recorded for the finding.
+- **SHA-256 on both sides.** `requestSha256` and `responseSha256` are computed from those bytes
+  (only volatile `Date`/`Content-Length`/`Connection` headers and CRLF are normalised; see
+  `demo/proof.go`).
+- **Replay check.** A second fresh request with the identical raw bytes must return a response
+  with the identical hash. A finding is **verified / bound to proof** only when its stored
+  hashes match the captured bytes *and* the replay matches both hashes — a tampered capture or
+  a drifting replay fails verification and is not counted.
+- **Evidence bound to the finding.** The proof descriptor lives inside the finding, and the raw
+  bytes are written next to it as `request.http` / `response.http`.
+- **Exports for every consumer.** `evidence.json` (`altex.evidence.v1`), SARIF 2.1.0
+  (`altex-al.sarif`, rules + results with proof properties) and a self-contained `report.html`.
+- **Tried paths, not noisy output.** Clean control paths and misses are shown in the
+  tried-paths table with status and verdict (`FINDING` / `clean`), so you can see what was
+  tested and what was *not* a bug.
+
+> **Honest note:** the bundled demo is a deterministic local lab + proof harness that exercises
+> the same capture-and-bind evidence principle without needing the LLM/PostgreSQL stack. The
+> full autonomous platform (planner, workers, dual graphs) remains documented below and still
+> runs via Docker/PostgreSQL. No multi-agent bloat was added for the demo and the proof core is
+> unchanged — the demo package is standard-library-only code around the same principle.
 
 ---
 
@@ -44,34 +159,6 @@ justify it, and every autonomous action passes through scope rules, approval gat
 
 > **Installing Altex-al for the first time?** [INSTALL.md](INSTALL.md) has the three-command Docker
 > setup, the first login with the setup token, and fixes for the most common installation errors.
-
-## Quick start
-
-```bash
-git clone https://github.com/elb1982az-del/Altex-al.git
-cd Altex-al
-cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
-docker compose up -d --build    # builds from this checkout, starts PostgreSQL
-```
-
-Open **http://localhost:8787**. On the first visit `/setup` asks for the one-time setup token
-printed at startup:
-
-```bash
-docker compose logs altex-al | grep "Setup token"
-```
-
-> **On Docker Desktop for Windows or macOS**, add the Desktop overlay so agent isolation holds:
-> `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build`. Without it the
-> `altex-al` container crash-loops on the isolation self-test. See
-> [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
-
-> Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
-> Registry at `ghcr.io/elb1982az-del/altex-al` from the next tagged release; v0.7.0 predates the publish
-> step. For pulling the prebuilt image and all other installation paths (script, binaries,
-> source, release archives), see [Installation](#installation).
-
----
 
 ## Multi-provider workers
 
@@ -345,6 +432,12 @@ worker remains confined to the intent it claimed.
 > Requires **PostgreSQL**; exploration requires an **LLM** (`ANTHROPIC_API_KEY` or
 > `OPENAI_API_KEY`, also configurable in the UI).
 
+### Option 0: zero-setup demo (no Docker, no PostgreSQL, no LLM)
+
+`./install.sh --demo`, `./scripts/demo.sh`, or
+`docker build -f Dockerfile.demo -t altex-demo . && docker run --rm altex-demo` runs the local
+proof demo on 127.0.0.1 and writes `demo-out/`. See [Quick start](#quick-start).
+
 ### Option 1: one-click install script (recommended)
 
 ```bash
@@ -355,7 +448,8 @@ cd Altex-al
 
 The script detects or installs Docker, then offers **① all-Docker** (writes `.env`, runs
 `docker compose up -d --build`) or **② local build and run** (generates `config.json`, builds the
-embedded binary, starts it).
+embedded binary, starts it). To skip all of that and run the local proof demo instead, use
+`./install.sh --demo` (see [Quick start](#quick-start)).
 
 Open **http://localhost:8787**; `/setup` asks for the one-time setup token printed at startup
 (`docker compose logs altex-al | grep "Setup token"`).

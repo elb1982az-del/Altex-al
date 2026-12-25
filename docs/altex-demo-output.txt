@@ -1,0 +1,197 @@
+ALTEX-AL DEMO // AUTHORIZED LAB TESTING ONLY
+engagement  altex-demo-lab
+target      http://127.0.0.1:34731
+elapsed     22 ms
+status      completed (lab stopped)
+auth        Authorized lab testing only - local loopback demo target.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ASSETS  (1 host, 13 endpoints)
+  host 127.0.0.1:34731
+    • /search
+    • /greet
+    • /ping
+    • /files
+    • /redirect
+    • /.env
+    • /static/app.js
+    • /api/status
+    • /login
+    • /
+    • /api/admin
+    • /health
+    • /robots.txt
+────────────────────────────────────────────────────────────────────────────────────────────────────
+TRIED PATHS  (16 tried, 12 findings, 4 clean)
+  METHOD  PATH                         STATUS VERDICT FINDING
+  GET     /search?q=1'                 500     FINDING DEMO-001
+  GET     /greet?name=%3Cscript%3Eale… 200     FINDING DEMO-002
+  GET     /ping?host=127.0.0.1%3Bid%3… 200     FINDING DEMO-003
+  GET     /files?file=../secret.txt    200     FINDING DEMO-004
+  GET     /redirect?next=https%3A%2F%… 302     FINDING DEMO-005
+  GET     /.env                        200     FINDING DEMO-006
+  GET     /greet?name=world            200     FINDING DEMO-007
+  GET     /static/app.js               200     FINDING DEMO-008
+  GET     /api/status                  200     FINDING DEMO-009
+  GET     /login                       200     FINDING DEMO-010
+  TRACE   /                            200     FINDING DEMO-011
+  GET     /api/admin                   200     FINDING DEMO-012
+  GET     /health                      200     clean   
+  GET     /robots.txt                  200     clean   
+  GET     /api/status                  200     clean   
+  GET     /static/app.js               200     clean   
+────────────────────────────────────────────────────────────────────────────────────────────────────
+FINDINGS + EXACT PROOF  (12 findings, 12 verified)
+
+DEMO-001  high  Error-based SQL injection
+  endpoint  /search
+  proof     proof bound ✓  replay matched ✓
+  req sha   e40e0ef08200…732ed607
+  res sha   2da78bae4db9…1e430290
+  raw req   GET /search?q=1' HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 500 Internal Server Error
+            SQL syntax error near "1'": you have an error in your SQL syntax (demo)
+
+DEMO-002  high  Reflected XSS
+  endpoint  /greet
+  proof     proof bound ✓  replay matched ✓
+  req sha   3dc9abb3e8c4…5fa09bd2
+  res sha   cf193e07f99c…2ce37f6c
+  raw req   GET /greet?name=%3Cscript%3Ealert%28%27ALTB-XSS%27%29%3C%2Fscript%3E HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            <html><body><h1>Hello, <script>alert('ALTB-XSS')</script></h1></body></html>
+
+DEMO-003  critical  Command injection (safe echo proof)
+  endpoint  /ping
+  proof     proof bound ✓  replay matched ✓
+  req sha   0b7a0e755ce5…fd0419e5
+  res sha   9c2be60045ba…bfe96c31
+  raw req   GET /ping?host=127.0.0.1%3Bid%3Becho+INJECTED-ECHO-PROOF HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            PING 127.0.0.1 (127.0.0.1): 56 data bytes
+INJECTED-ECHO-PROOF
+
+DEMO-004  high  Path traversal
+  endpoint  /files
+  proof     proof bound ✓  replay matched ✓
+  req sha   4a6190a98494…6afa7c78
+  res sha   947432cfbcf7…06b80a51
+  raw req   GET /files?file=../secret.txt HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            ALTB_LAB_FIXTURE_SECRET place-holder-token-not-a-real-secret
+
+DEMO-005  medium  Open redirect
+  endpoint  /redirect
+  proof     proof bound ✓  replay matched ✓
+  req sha   31c61894f4de…9cabe3f0
+  res sha   e85c11f73876…c09b41f9
+  raw req   GET /redirect?next=https%3A%2F%2Fevil.example%2F HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 302 Found
+            redirecting
+
+DEMO-006  high  Exposed .env (fake placeholder API key)
+  endpoint  /.env
+  proof     proof bound ✓  replay matched ✓
+  req sha   d2e08faf4ffc…895f7626
+  res sha   91ca57eebe5c…4d6f7cda
+  raw req   GET /.env HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            APP_ENV=demo
+API_KEY=sk_lab_FAKE_PLACEHOLDER_KEY_000000000000
+
+DEMO-007  medium  Missing Content-Security-Policy header
+  endpoint  /greet
+  proof     proof bound ✓  replay matched ✓
+  req sha   4793c98beba8…3c46228b
+  res sha   5967bfc094a0…7eb5a91a
+  raw req   GET /greet?name=world HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            <html><body><h1>Hello, world</h1></body></html>
+
+DEMO-008  low  Missing X-Content-Type-Options header
+  endpoint  /static/app.js
+  proof     proof bound ✓  replay matched ✓
+  req sha   bc86b0bcd1aa…606738b4
+  res sha   1676ed6a78b5…fe31a7b1
+  raw req   GET /static/app.js HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            document.addEventListener("DOMContentLoaded",function(){});
+
+DEMO-009  medium  Permissive CORS with credentials
+  endpoint  /api/status
+  proof     proof bound ✓  replay matched ✓
+  req sha   10072bc57370…38baeb16
+  res sha   50f5c7d177cb…ad7f9840
+  raw req   GET /api/status HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            {"status":"ok"}
+
+DEMO-010  medium  Session cookie missing HttpOnly
+  endpoint  /login
+  proof     proof bound ✓  replay matched ✓
+  req sha   e7c430d65b1c…fa5ddd4d
+  res sha   df56f85b51f2…dd5e4303
+  raw req   GET /login HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            logged in
+
+DEMO-011  medium  TRACE method enabled
+  endpoint  /
+  proof     proof bound ✓  replay matched ✓
+  req sha   e871937a1d05…b95119bb
+  res sha   b58899b359d4…286d95f6
+  raw req   TRACE / HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            TRACE-EVIL-OK /
+
+DEMO-012  critical  Admin IDOR
+  endpoint  /api/admin
+  proof     proof bound ✓  replay matched ✓
+  req sha   1456e90b6d14…175be16b
+  res sha   060b11884287…f9dc62fc
+  raw req   GET /api/admin HTTP/1.1
+            User-Agent: altex-demo-scanner/1.1
+  raw res   HTTP/1.1 200 OK
+            {"admin":true,"users":["admin","demo-user"],"flag":"LAB-IDOR-PROOF"}
+────────────────────────────────────────────────────────────────────────────────────────────────────
+EVIDENCE EXPORT
+  evidence.json  demo-out/evidence.json
+  sarif          demo-out/altex-al.sarif
+  report.html    demo-out/report.html
+  raw files      demo-out/evidence/<finding-id>/{request.http,response.http} (24 files)
+    demo-out/evidence/DEMO-001/request.http
+    demo-out/evidence/DEMO-001/response.http
+    demo-out/evidence/DEMO-002/request.http
+    demo-out/evidence/DEMO-002/response.http
+    demo-out/evidence/DEMO-003/request.http
+    demo-out/evidence/DEMO-003/response.http
+    demo-out/evidence/DEMO-004/request.http
+    demo-out/evidence/DEMO-004/response.http
+    demo-out/evidence/DEMO-005/request.http
+    demo-out/evidence/DEMO-005/response.http
+    demo-out/evidence/DEMO-006/request.http
+    demo-out/evidence/DEMO-006/response.http
+    demo-out/evidence/DEMO-007/request.http
+    demo-out/evidence/DEMO-007/response.http
+    demo-out/evidence/DEMO-008/request.http
+    demo-out/evidence/DEMO-008/response.http
+    demo-out/evidence/DEMO-009/request.http
+    demo-out/evidence/DEMO-009/response.http
+    demo-out/evidence/DEMO-010/request.http
+    demo-out/evidence/DEMO-010/response.http
+    demo-out/evidence/DEMO-011/request.http
+    demo-out/evidence/DEMO-011/response.http
+    demo-out/evidence/DEMO-012/request.http
+    demo-out/evidence/DEMO-012/response.http
+
+12 real bugs · 12 exact proofs · 0.02s

@@ -1,7 +1,53 @@
 #!/usr/bin/env bash
-# Altex-al install script: 1) all-Docker  2) local build & run
+# Altex-al install script: 1) all-Docker  2) local build & run  3) --demo
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
+
+# ── Fast demo path: ./install.sh --demo (no prompts, Docker, Postgres or .env) ──
+demo_usage(){
+  cat <<'USAGE'
+Usage: ./install.sh [--demo] [--help]
+
+  --demo    build the zero-setup demo binary (./cmd/altex-demo) and run it
+            immediately: starts a local 127.0.0.1 lab, proves 12 findings with
+            exact raw request/response capture + SHA-256 + replay, and writes
+            demo-out/ (evidence.json, altex-al.sarif, report.html, raw .http).
+            Needs Go only: no Docker, PostgreSQL, LLM or API key.
+  --help    show this help
+
+Without flags, the interactive installer offers:
+  1) All-Docker install
+  2) Run locally (go build)
+USAGE
+}
+
+demo_install(){
+  command -v go >/dev/null 2>&1 || {
+    printf 'Go not detected; install Go (>=1.26) first: https://go.dev/dl/\n' >&2
+    exit 1
+  }
+  printf '[*] Go: %s\n' "$(go version)"
+  local target=""
+  if [ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/bin" 2>/dev/null && [ -w "$HOME/.local/bin" ]; then
+    target="$HOME/.local/bin/altex-demo"
+  else
+    mkdir -p "$(pwd)/bin"
+    target="$(pwd)/bin/altex-demo"
+  fi
+  printf '[*] building altex-demo -> %s\n' "$target"
+  go build -o "$target" ./cmd/altex-demo
+  printf '[+] installed: %s\n' "$target"
+  printf '[*] running demo...\n'
+  "$target"
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --help|-h) demo_usage; exit 0 ;;
+    --demo) demo_install; exit 0 ;;
+    *) [ -n "$arg" ] && [ "${arg#-}" = "$arg" ] || continue ;;
+  esac
+done
 
 info(){ printf '\033[36m[*]\033[0m %s\n' "$*"; }
 ok(){   printf '\033[32m[+]\033[0m %s\n' "$*"; }

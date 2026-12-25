@@ -1,0 +1,21 @@
+# Altex-al demo image: no-Go alternative to ./install.sh --demo.
+# Build: docker build -f Dockerfile.demo -t altex-demo .
+# Run:   docker run --rm altex-demo
+# The demo lab binds 127.0.0.1 inside the container and needs no network,
+# Docker, PostgreSQL, LLM or API key. Evidence is written to /demo-out; mount a
+# volume (docker run --rm -v "$PWD/demo-out:/demo-out" altex-demo) to keep it.
+FROM golang:1.26-bookworm AS build
+WORKDIR /src
+# The demo package and command use the Go standard library only, so no module
+# download is required.
+COPY demo ./demo
+COPY cmd/altex-demo ./cmd/altex-demo
+COPY go.mod go.sum ./
+RUN CGO_ENABLED=0 go build -trimpath -o /out/altex-demo ./cmd/altex-demo
+
+FROM debian:bookworm-slim
+WORKDIR /work
+COPY --from=build /out/altex-demo /usr/local/bin/altex-demo
+ENV HOME=/work
+VOLUME ["/demo-out"]
+CMD ["altex-demo", "--out-dir", "/demo-out"]
